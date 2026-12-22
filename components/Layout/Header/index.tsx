@@ -4,7 +4,6 @@ type NavList = {
     name: string,
     link: string
 }
-
 export default function Header() {
 
     const [navList, setNavList] = useState<NavList[]>([
@@ -26,17 +25,13 @@ export default function Header() {
         }
     ])
 
-    useEffect(() => {
-        
-    }, [])
-
     const renderNav = (navList: NavList[]) => {
         return <div className='header-nav-container'>
             {navList.map(item => <a
                 className='header-nav-item'
                 key={item.link}
                 href={item.link}
-                >
+            >
                 {item.name}
             </a>
             )}
@@ -50,3 +45,4 @@ export default function Header() {
         </div>
     )
 }
+

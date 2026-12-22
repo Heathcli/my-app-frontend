@@ -4,6 +4,8 @@ import '../components/index.less'
 import { ConfigProvider } from 'antd'
 
 function MyApp({ Component, pageProps }: AppProps) {
+
+
   return <ConfigProvider
     theme={{
       token: {
@@ -13,6 +15,7 @@ function MyApp({ Component, pageProps }: AppProps) {
     autoInsertSpaceInButton={false}
   >
     <Component {...pageProps} />
+
   </ConfigProvider>
 
 }

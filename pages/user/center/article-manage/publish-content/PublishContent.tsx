@@ -1,31 +1,43 @@
 import '@wangeditor/editor/dist/css/style.css' // 引入 css
-
 import React, { useState, useEffect } from 'react'
-import { Editor, Toolbar } from '@wangeditor/editor-for-react'
-import { DomEditor, IDomEditor, IEditorConfig, IToolbarConfig } from '@wangeditor/editor'
-import { Helmet } from "react-helmet";
-import { Button, message } from 'antd'
+import { IDomEditor, IEditorConfig, IToolbarConfig } from '@wangeditor/editor'
+import { Button, Form, Input, Upload, message } from 'antd'
 import http from '../../../../../lib/http'
 import { useRouter } from 'next/router';
-import { getCookie } from '../../../../../lib/util';
+import styles from './index.module.less'
+import MyHelmet from '../../../../../components/MyHelmet';
+import dynamic from 'next/dynamic';
 
 type InsertFnType = (url: string, alt: string, href: string) => void
 type Props = {
-    type:'edit' | 'add'
+    type: 'edit' | 'add'
 }
-
-function PublishContent(props:Props) {
+const Toolbar = dynamic(
+    () => import('@wangeditor/editor-for-react').then(mod => mod.Toolbar),
+    {
+        ssr: false   //这个要加上,禁止使用 SSR
+    }
+)
+const Editor = dynamic(
+    () => import('@wangeditor/editor-for-react').then(mod => mod.Editor),
+    {
+        ssr: false   //这个要加上,禁止使用 SSR
+    }
+)
+function PublishContent(props: Props) {
     const router = useRouter()
     // editor 实例
     const [editor, setEditor] = useState<IDomEditor | null>(null)
     // 编辑器内容
     const [html, setHtml] = useState<string>('')
+    const [loading, setLoading] = useState<boolean>(false)
+    // form实例
+    const [form] = Form.useForm();
+
 
     // 模拟 ajax 请求，异步设置 html
     useEffect(() => {
-        if(props.type === 'add') {
-            addInit()
-        } else {
+        if (props.type === 'edit') {
             modInit(router.query.id as number | string)
         }
     }, [])
@@ -86,22 +98,65 @@ function PublishContent(props:Props) {
         placeholder: '请输入内容...',
     }
 
-    const addInit = () => {
-        setHtml('')
-    }
+    const modInit = (id: number | string) => {
+        http.post('/article/mod-init', { id }).then((res: any) => {
+            const { article } = res
+            form.setFieldValue('title', article.title)
+            setHtml(article.content)
+        }).catch(() => {
 
-    const modInit = (id:number | string) => {
-        setHtml('<p>编辑</p>')
+        })
     }
 
     const submit = () => {
-        // http.post('/article/add',{content:html,title:'wenzhang1',cover:'http://localhost:3333/uploads/ac810f0a5a6675e20e874df01.jpg@1280w_1l_2o_100sh.jpg'},{headers:{'Authorization': getCookie('token')}})
+        if (loading) return
+        form.validateFields().then((values: any) => {
+            if (values) {
+                let params = { ...values, text: editor?.getText(), content: html }
+                let api = '/article/add'
+                if (props.type === 'edit') {
+                    api = '/article/mod'
+                    params.id = router.query.id
+                }
+                http.post(api, params).then((res) => {
+                    message.success('保存成功，请到文章管理页发布')
+                    setLoading(false)
+                    goBack()
+                }).catch(() => {
+                    setLoading(false)
+                })
+            }
+        })
     }
+
+    const goBack = () => {
+        window.history.back();
+    }
+
     return (
-        <>
-            <Helmet>
-                <title>新建文章</title>
-            </Helmet>
+        <div className={styles.mt_publish_content}>
+            <MyHelmet
+                title={props.type === 'add' ? '新建' : '编辑' + '文章-凌恒的博客'}
+            />
+            <Form name="content-name" form={form}>
+                <Form.Item
+                    label="文章标题"
+                    name="title"
+                    rules={[
+                        { required: true, message: '请输入文章标题' },
+                        {
+                            validator(_, value) {
+                                if (value && value.length !== 0 && value.trim().length === 0) {
+                                    return Promise.reject(new Error('文章标题不可为空'));
+                                }
+                                return Promise.resolve()
+                            }
+                        }
+                    ]}
+                >
+                    <Input placeholder='请输入文章标题'></Input>
+                </Form.Item>
+            </Form>
             <div style={{ border: '1px solid #ccc', zIndex: 100 }}>
                 <Toolbar
                     editor={editor}
@@ -118,8 +173,11 @@ function PublishContent(props:Props) {
                     style={{ height: '500px', overflowY: 'hidden' }}
                 />
             </div>
-            <Button onClick={submit}>保存草稿</Button>
-        </>
+            <div className={styles.submit_btn}>
+                <Button type='primary' loading={loading} onClick={submit}>保存草稿</Button>
+                <Button style={{ marginLeft: '10px' }} loading={loading} onClick={goBack}>返回</Button>
+            </div>
+        </div>
     )
 }
 

@@ -14,5 +14,4 @@ function Index(props:any) {
     </>
   )
 }
-
 export default (props:any) => withLayout(<Index {...props}/>)

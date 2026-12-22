@@ -2,6 +2,7 @@
 
 .mt-layout {
     padding-top: 88px;
+
     .header-box {
         width: 100%;
         height: 48px;
@@ -9,13 +10,24 @@
         position: fixed;
         top: 0;
         min-width: 1200px;
-        z-index: 9999;
+        z-index: 10;
+
+        a {
+            text-decoration: none;
+        }
     }
 
     .layout-box {
         width: 80%;
         margin: 0 auto;
         overflow: hidden;
+    }
+
+    .layout-bottom {
+        position: fixed;
+        bottom: 0;
+        right: 0;
+        color: #232323;
     }
 }
 
@@ -25,7 +37,7 @@
     display: flex;
     align-items: center;
     padding: 0 40px;
-    
+
 
     .header-blog-name {
         font-size: 20px;
@@ -43,6 +55,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+
         a {
             width: 86px;
             height: 100%;
@@ -55,9 +68,74 @@
             -webkit-transition: color 0.3s linear;
             position: relative;
             z-index: 2;
+
             &:hover {
                 color: #e9be9e;
             }
+        }
+    }
+}
+
+.mt-article-flow {
+    padding: 15px;
+
+    .mt-article-item {
+        padding: 12px 10px;
+        display: flex;
+        flex-direction: column;
+        color: #232323;
+        box-shadow: none;
+        transition: all .3s;
+
+        .title {
+            font-size: 18px;
+            color: #262626;
+            line-height: 23px;
+            max-height: 46px;
+            text-align: justify;
+            overflow: hidden;
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: all .3s;
+
+            &:hover {
+                color: #b5826d;
+            }
+        }
+
+        .description {
+            margin: 10px 0;
+            height: 40px;
+            font-size: 13px;
+            color: #787878;
+            line-height: 20px;
+            letter-spacing: 0;
+            text-align: justify;
+            max-height: 40px;
+            overflow: hidden;
+            font-weight: 400;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .bar {
+            display: flex;
+
+            .author {
+                font-size: 10px;
+                color: #787878;
+            }
+
+            .time {
+                margin-left: 20px;
+                font-size: 10px;
+                color: #787878;
+            }
+        }
+
+        &:hover {
+            box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
         }
     }
 }

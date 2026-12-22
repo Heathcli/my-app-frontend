@@ -1,42 +1,36 @@
-import { Button, Form, Input, message } from 'antd'
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
+import { useRouter } from 'next/router'
 import http from '../../../../lib/http';
-import Login from '../../login';
-import UserCenter from '../../../../components/UserCenterLayout'
+import MyHelmet from '../../../../components/MyHelmet';
+import { Button } from 'antd';
+import { UserInfo } from '../../../../types';
 
 export default function Index(props: any) {
+  const router = useRouter()
 
-  const [form] = Form.useForm()
+  const [userInfo,setUserInfo]  = useState<UserInfo>()
 
   useEffect(()=>{
-    // form.setFieldsValue(props.data.userInit)
+    getUserInfo()
   },[])
 
-  const onFinish = (values: any) => {
-    http.post('/user/register', values).then(() => {
-      message.success('注册成功')
+  const getUserInfo = () => {
+    http.post('/user/mod-init',{}).then((res:any) => {
+      setUserInfo(res.userInit)
+    }).catch(()=>{
+      router.push(`/error`)
     })
-  };
+  }
 
   return (
     <div>
-      <UserCenter>edit</UserCenter>
+      <MyHelmet
+        title='个人信息-凌恒的博客'
+      />
+        个人信息页面，敬请期待后续更新。
+
+        {userInfo?.isAdmin && <Button type='primary' onClick={() => router.push('/user/center/article-manage') }>文章管理</Button>}
     </div>
   )
 }
 
-export async function getServerSideProps(context: any) {
-  const data = await http.post(
-    '/user/mod-init',
-    {},
-    { headers: { 'authorization': `Bearer ${context.query.token}` } }
-  ).catch(err => {
-    return {err}
-    
-  })
-  return {
-    props: { data }, // will be passed to the page component as props
-  }
-
-
-}

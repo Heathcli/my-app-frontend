@@ -4,8 +4,11 @@ import axios from 'axios'
 import { getCookie, isNodeEnv } from './util'
 
 const instance = axios.create({ 
-    baseURL: 'http://localhost:3333/',
-    withCredentials:true
+    baseURL: process.env.NODE_ENV === 'development' ? 'http://localhost:3333/api' : 'http://47.109.180.104/api',
+    withCredentials:true,
+    headers: {
+        'Authorization':  !isNodeEnv() && window.location.pathname !== '/error' ? 'Bearer ' + getCookie('token') : ''
+    }
  })
 // 未登陆的状态码
 const loginErrorCode = [-99,-2,-1]
@@ -16,9 +19,6 @@ const success = (res:any, resolve:any, reject:any) => {
     } else if (lodash.get(res, 'data.msg')) {
         reject(res.data.msg);
         !isNodeEnv() && message.error(res.data.msg);
-        if(loginErrorCode.includes(lodash.get(res, 'data.code')) && window.location.href !== '/user/login') {
-            window.location.href = '/user/login'
-        }
     } else {
         reject('系统异常');
         !isNodeEnv() && message.error('系统异常');
